@@ -18,7 +18,7 @@ var joint_v : float = 5.0 # speed of each joint movement
 
 func _ready() -> void:
 	kin = robot_kinematics.new()
-
+	
 	arms = [
 		_make_arm(Vector2(100, 500), [50.0], "1-link"),
 		_make_arm(Vector2(400, 500), [40.0, 40.0], "2-link"),
@@ -28,18 +28,17 @@ func _ready() -> void:
 	]
 
 ## Make each arm, which consists of multiple links, each with their own rotational angle
-## Slight starting angle helps with initial guess
 func _make_arm(base: Vector2, lengths: Array, label: String) -> Dictionary:
 	var link_lengths: Array[float] = []
 	var angles: Array[float] = []
 	for length in lengths:
 		link_lengths.append(float(length))
-		angles.append(0.35)
-
+		angles.append(0.35)	# Slight starting angle helps with initial guess
+	
 	var reach := 0.0
 	for length in link_lengths:
 		reach += length
-
+	
 	return {
 		"base": base,
 		"lengths": link_lengths,
@@ -61,7 +60,7 @@ func _process(_delta: float) -> void:
 		
 		for i in range(len(goal_angles)):
 			arm["angles"][i] = move_toward(arm["angles"][i], goal_angles[i], _delta * joint_v)
-
+	
 	queue_redraw()
 
 

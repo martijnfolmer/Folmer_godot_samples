@@ -26,6 +26,19 @@ Using verlet integration to simulate lines and cloth using gdscript.
 
 ![some cloth and line verlet integrations](README_IMG/verlet_integration.png?raw=true)
 
+### Inverse kinematics for robot arm
+Using inverse kinematics to find the joint angles for a 2D robot arm. Press play on the scene to see
+multiple linked examples
+
+[link to inverse kinematics sample script](scripts/Samples/robot_kinematics_2D/robot_kinematics_2d_example_scene.gd)
+
+[link to inverse kinematics scene](scenes/Samples/robot_kinematics_2d/robot_kinematics_2D.tscn)
+
+[link to inverse kinematics class](scripts/classes/class_robot_kinematics.gd)
+
+![example using the 8-linked arm](README_IMG/inverse_kinematics.png?raw=true)
+
+
 ### Pathfinding functions
 
 ## RTT (rapidly exploring random tree)

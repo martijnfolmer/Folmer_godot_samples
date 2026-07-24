@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://d2hu7a282e45y"]
+
+[ext_resource type="Script" uid="uid://b41506opxe8wk" path="res://scripts/Samples/robot_kinematics_2D/robot_kinematics_2d_example_scene.gd" id="1_t4tca"]
+
+[node name="RobotKinematics2d" type="Node2D" unique_id=1362516321]
+script = ExtResource("1_t4tca")

@@ -2,7 +2,8 @@ class_name robot_kinematics
 
 """
 	This class is about finding out where the ends of a robot arm is or should be. Currently only
-	the 2D type is here, and we do not take rotation of the end effector into consideration.
+	the 2D type is here, and we do not take rotation of the end effector into consideration. 
+	Also, the constraints of how far each robot arm can bend are not taken into account
 	
 	Two flavors of calculating with robot arms. 
 	
@@ -21,13 +22,13 @@ class_name robot_kinematics
 """
 
 
-## Calculates the 2D global position of a robot leg's end effector.
-## base_pos: Starting coordinates of the robot base (Global position).
-## link_lengths: Array of the lengths of each link.
-## joint_angles: Array of joint angles in radians. 
+## Calculates the 2D global position of a robot arm end effector
+## base_pos: Starting coordinates of the robot base, using global coordinates
+## link_lengths: Array of the lengths of each link
+## joint_angles: Array of joint angles in radians
 func calculate_forward_kinematics_2D(base_pos: Vector2, link_lengths: Array[float], joint_angles: Array[float]) -> Vector2:
 	if link_lengths.size() != joint_angles.size():
-		push_error("Mismatch: You must provide an angle for every link.")
+		push_error("Mismatch in length link_lengths and joint_angles: You must provide an angle for every link.")
 		return base_pos
 		
 	var current_pos: Vector2 = base_pos
@@ -58,7 +59,7 @@ func _get_joint_positions_2D(base_pos: Vector2, link_lengths: Array[float], join
 ## Calculates the joint angles required to reach a target position in a 2D position
 ## initial_angles: The current state of the robot arm (needed for initial guess)
 ## target_pos: Where we want the end-effector to go
-## iterations: How many times to refine the angles. 10-15 is usually plenty for a 2-3 link robot arm
+## iterations: How many times to refine the angles
 ## tolerance: Stop calculating if we are within this many pixels of the target
 func calculate_inverse_kinematics_2D(base_pos: Vector2, link_lengths: Array[float], initial_angles: Array[float], target_pos: Vector2, iterations: int = 15, tolerance: float = 1.0) -> Array[float]:
 	var angles = initial_angles.duplicate()

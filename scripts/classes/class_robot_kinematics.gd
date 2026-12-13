@@ -2,8 +2,7 @@ class_name robot_kinematics
 
 """
 	This class is about finding out where the ends of a robot arm is or should be. Currently only
-	the 2D type is here, and we do not take rotation of the end effector into consideration. 
-	Also, the constraints of how far each robot arm can bend are not taken into account
+	the 2D type is here, and we do not take rotation of the end effector into consideration.
 	
 	Two flavors of calculating with robot arms. 
 	
@@ -22,13 +21,14 @@ class_name robot_kinematics
 """
 
 
-## Calculates the 2D global position of a robot arm end effector
-## base_pos: Starting coordinates of the robot base, using global coordinates
-## link_lengths: Array of the lengths of each link
-## joint_angles: Array of joint angles in radians
+## Calculates the 2D global position of a robot leg's end effector[br][br]
+## [param base_pos]: ([code]Vector2[/code]) Starting coordinates of the robot base (Global position)[br]
+## [param link_lengths] : ([code]Array[float][/code]) Array of the lengths of each link[br]
+## [param joint_angles]: ([code]Array[float][/code]) Array of joint angles in radians[br][br] 
+## returns : ([code]Vector2[/code]) The position of the end effector
 func calculate_forward_kinematics_2D(base_pos: Vector2, link_lengths: Array[float], joint_angles: Array[float]) -> Vector2:
 	if link_lengths.size() != joint_angles.size():
-		push_error("Mismatch in length link_lengths and joint_angles: You must provide an angle for every link.")
+		push_error("Mismatch: You must provide an angle for every link.")
 		return base_pos
 		
 	var current_pos: Vector2 = base_pos
@@ -41,7 +41,11 @@ func calculate_forward_kinematics_2D(base_pos: Vector2, link_lengths: Array[floa
 	return current_pos
 
 
-## Returns the global positions of every joint, ending with the end effector
+## Returns the global positions of every joint, ending with the end effector[br][br]
+## [param base_pos]: ([code]Vector2[/code]) Starting coordinates of the robot base (Global position).[br]
+## [param link_lengths] : ([code]Array[float][/code]) Array of the lengths of each link[br]
+## [param joint_angles]: ([code]Array[float][/code]) Array of joint angles in radians [br][br] 
+## returns : ([code]Array[Vector2][/code]) The positions of each joint
 func _get_joint_positions_2D(base_pos: Vector2, link_lengths: Array[float], joint_angles: Array[float]) -> Array[Vector2]:
 	var positions: Array[Vector2] = []
 	var current_pos: Vector2 = base_pos
@@ -56,11 +60,14 @@ func _get_joint_positions_2D(base_pos: Vector2, link_lengths: Array[float], join
 		
 	return positions
 
-## Calculates the joint angles required to reach a target position in a 2D position
-## initial_angles: The current state of the robot arm (needed for initial guess)
-## target_pos: Where we want the end-effector to go
-## iterations: How many times to refine the angles
-## tolerance: Stop calculating if we are within this many pixels of the target
+## Calculates the joint angles required to reach a target position in a 2D position[br][br]
+## [param base_pos]: ([code]Vector2[/code]) The location of the base of the robot arm[br]
+## [param link_lengths]: ([code]Array[float][/code]) The lengths of each individual link of the robot arm [br]
+## [param initial_angles]: ([code]Array[float][/code])The current state of the robot arm (needed for initial guess)[br]
+## [param target_pos]: ([code]Vector2[/code])Where we want the end-effector to go[br]
+## [param iterations]: ([code]int[/code])How many times to refine the angles. 10-15 is usually plenty for a 2-3 link robot arm[br]
+## [param tolerance]: ([code]float[/code])Stop calculating if we are within this many pixels of the target[br][br]
+## returns : ([code]Array[float][/code]) Array of needed angles
 func calculate_inverse_kinematics_2D(base_pos: Vector2, link_lengths: Array[float], initial_angles: Array[float], target_pos: Vector2, iterations: int = 15, tolerance: float = 1.0) -> Array[float]:
 	var angles = initial_angles.duplicate()
 	var num_links = angles.size()
@@ -91,3 +98,29 @@ func calculate_inverse_kinematics_2D(base_pos: Vector2, link_lengths: Array[floa
 			angles[i] += angle_diff
 			
 	return angles
+
+
+## Make each arm, which consists of multiple links, each with their own rotational angle
+## Slight starting angle helps with initial guess[br][br]
+##[param base] : ([code]Vector2[/code]) The location of the base of the arm [br]
+##[param lengths] : ([code]Array[/code]) The lengths of the links of the arm [br]
+##[param label] : ([code]String[/code]) What we cal it [br][br]
+## returns : ([code]Dictionary[/code]) Dictionary element with the needed values for this particular arm
+func make_arm(base: Vector2, lengths: Array, label: String) -> Dictionary:
+	var link_lengths: Array[float] = []
+	var angles: Array[float] = []
+	for length in lengths:
+		link_lengths.append(float(length))
+		angles.append(0.35)
+	
+	var reach := 0.0
+	for length in link_lengths:
+		reach += length
+	
+	return {
+		"base": base,
+		"lengths": link_lengths,
+		"angles": angles,
+		"label": label,
+		"reach": reach,
+	}

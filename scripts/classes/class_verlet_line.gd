@@ -3,30 +3,27 @@ class_name verlet_line
 
 '''
 	This is the line/rope verlet intergration class:
-		
 		Initialization example:
 			line = verlet_line.new(30, Vector2(100, 100), Vector2(1000, 100), [0, 10])
-			
 		Running example:
 			line._update(delta)
 			
-			# Move one of the points of the line with a certain velocity
+			# move one end of the line with a velocity
 			var p_end = line.all_points.get(len(line.all_points)-1)
 			p_end["cur_pos"] += velocity
 	
-	all_points consists of (number_of_line_segments + 1) points, first point is _start_loc, last 
-	point is _end_loc, equidistant
+	all_points consists of (number_of_line_segments + 1) points, first point is _start_loc, last point is _end_loc, equidistant
 	
 	point : dictionary = {
 		"cur_pos" : Vector2, # current position of the point
 		"prev_pos" : Vector2, # previous position of the point
-		"fixed" : bool, # if this point is fixed in place or not
+		"fixed" : bool
 	}
 	
 
 	Things to add:
-		- Collisions for each point with the environment and eachother optionally
-		- Connect objects to the end of the rope
+- Collisions for each point with the environment and eachother optionally
+- Connect objects to the end of the rope
 		
 '''
 
@@ -40,10 +37,24 @@ class_name verlet_line
 var all_points : Array[Dictionary] = [] # Contains dictionary with cur_pos, prev_pos and if the point is fixed
 var segment_length: float = 0.0 # desired length of each line segment
 
+
+## Initializes a new verlet line instance with evenly spaced points and calculates the target segment length[br][br]
+## [param _number_of_line_segments] : ([code]int[/code]) The number of segments dividing the line [br]
+## [param _start_loc] : ([code]Vector2[/code]) The starting global or local position of the first point [br]
+## [param _end_loc] : ([code]Vector2[/code]) The ending position of the last point [br]
+## [param _idx_points_fixed] : ([code]Array[int][/code]) Indices of points that should remain pinned in place [br][br]
+## [u]returns [/u] ([code]void[/code])
 func _init(_number_of_line_segments : int, _start_loc : Vector2, _end_loc : Vector2, _idx_points_fixed : Array[int]) -> void:
 	all_points = _get_starting_points(_number_of_line_segments, _start_loc, _end_loc, _idx_points_fixed) # Get the initial locations of each point
 	segment_length = _start_loc.distance_to(_end_loc)/_number_of_line_segments
 
+
+## Generates an array of equidistant point dictionaries interpolated between the start and end locations[br][br]
+## [param _number_of_line_segments] : ([code]int[/code]) The number of segments dividing the line [br]
+## [param _start_loc] : ([code]Vector2[/code]) The starting position of the first point [br]
+## [param _end_loc] : ([code]Vector2[/code]) The ending position of the last point [br]
+## [param _idx_points_fixed] : ([code]Array[int][/code]) Indices of points that should be marked as fixed [br][br]
+## [u]returns [/u] ([code]Array[Dictionary][/code]) : Array of point dictionaries containing cur_pos, prev_pos, and fixed keys
 func _get_starting_points(_number_of_line_segments : int, _start_loc : Vector2, _end_loc : Vector2, _idx_points_fixed : Array[int]) -> Array[Dictionary]:
 	var all_interpolated_points : Array[Dictionary] = []
 	for i in range(_number_of_line_segments):
@@ -63,7 +74,10 @@ func _get_starting_points(_number_of_line_segments : int, _start_loc : Vector2, 
 	
 	return all_interpolated_points
 
-## Update points based on gravity and previous positions, then execute constraints
+
+## Updates point positions using verlet integration with gravity and dampening, then resolves distance constraints across all segments[br][br]
+## [param delta] : ([code]float[/code]) The elapsed time in seconds since the previous frame [br][br]
+## [u]returns [/u] ([code]void[/code])
 func _update(delta : float) -> void:
 	# update points
 	for idx in range(len(all_points)):

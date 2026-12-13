@@ -1,8 +1,7 @@
 class_name collisions
 
-"""
-	Any functions in which we calculate collisions and such
-"""
+
+# Any functions in which we calculate collisions and such
 
 
 # find out if collision collides in a line (true means collision, false means no collision)

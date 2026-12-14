@@ -1,9 +1,8 @@
 ## res://scripts/utils/class_arrays
 class_name Arrays
 
-"""
-	All functions to do with the arrays
-"""
+## All additional functions to do with arrays
+
 
 ## Finds all indexes in an array that contain the maximum value.[br][br]
 ## [param _array] : ([code]Array[/code]) The array to search through [br][br]
@@ -94,8 +93,12 @@ static func get_max_index_arr(arr: Array, exclude_values : Array = []) -> int:
 			max_val = arr[i]
 	return max_index
 	
-	
-static func closest_val(point : Vector2, points : Array[Vector2]) -> int:
+
+## Get the index of the point in the list which is closest to the given point [br][br]
+## [param point] : ([code]Vector2[/code]) The point to find the closest to [br]
+## [param points] : ([code]Array[Vector2][/code]) The array of points to check trough[br][br]
+## [u]returns [/u] ([code]int[/code]) : The index of the point which is closest, or 0 if points array is empty
+static func idx_of_closest_point(point : Vector2, points : Array[Vector2]) -> int:
 	
 	if len(points) == 0:
 		push_error("ERROR : the points array that was passed on is empty")
@@ -110,3 +113,40 @@ static func closest_val(point : Vector2, points : Array[Vector2]) -> int:
 			closest_dist = check_dist
 	
 	return closest_idx
+
+
+## Get the value of the point in the list which is closest to the given point [br][br]
+## [param point] : ([code]Vector2[/code]) The point to find the closest to [br]
+## [param points] : ([code]Array[Vector2][/code]) The array of points to check trough[br][br]
+## [u]returns [/u] ([code]Vector2[/code]) : The value of the point from the list which is closest, or Vector2.ZERO if points array is empty
+static func val_of_closest_point(point : Vector2, points : Array[Vector2]) -> Vector2:
+	
+	if len(points) == 0:
+		push_error("ERROR : the points array that was passed on is empty")
+		return Vector2.ZERO
+	
+	var idx : int = idx_of_closest_point(point, points);
+	return points[idx]
+
+
+
+
+## Get the distance between a point and the closest point in a list [br][br]
+## [param point] : ([code]Vector2[/code]) The point to find the closest to [br]
+## [param points] : ([code]Array[Vector2][/code]) The array of points to check trough[br][br]
+## [u]returns [/u] ([code]float[/code]) : The distance between the point and its closest neighbour from the list, or -1 if list is empty
+static func dist_of_closest_point(point : Vector2, points : Array[Vector2]) -> float:
+	
+	if len(points) == 0:
+		push_error("ERROR : the points array that was passed on is empty")
+		return -1
+	
+	var closest_idx : int = 0
+	var closest_dist : float = point.distance_to(points[closest_idx])
+	for idx in range(2, len(points)):
+		var check_dist : float = point.distance_to(points[idx])
+		if check_dist < closest_dist:
+			closest_idx = idx
+			closest_dist = check_dist
+	
+	return closest_dist

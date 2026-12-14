@@ -48,7 +48,7 @@ static func PF_RTT(source_node : Node2D, point_list : Array[Dictionary], endLoc 
 		var p1 : Vector2 = _find_next_point(source_node, field)
 		
 		# find the closest point to this point in the existing point list
-		var idx : int = Arrays.closest_val(p1, allGlobalPoints)
+		var idx : int = Arrays.idx_of_closest_point(p1, allGlobalPoints)
 		var closest_point : Vector2 = allGlobalPoints[idx]
 		
 		# get the new point that is step_distance away from the closest point, in direction of p1
@@ -63,7 +63,7 @@ static func PF_RTT(source_node : Node2D, point_list : Array[Dictionary], endLoc 
 			})
 	
 	# Try to find the last point
-	var idx : int = Arrays.closest_val(endLoc, allGlobalPoints)
+	var idx : int = Arrays.idx_of_closest_point(endLoc, allGlobalPoints)
 	var distToEnd = endLoc.distance_to(allGlobalPoints[idx])
 	var p2 = _point_step(allGlobalPoints[idx], endLoc, step_distance)
 	if distToEnd <= step_distance:

@@ -1,10 +1,10 @@
 # res://scripts/utilities/class_easing.gd
 class_name Easing
 
-"""
-	Easing functions, which is moving from one variable to another using a certain movement type
-	We can see easing functions in action in easing_main.tscn, or on the website https://easings.net
-"""
+
+# Easing functions, which is moving from one variable to another using a certain movement type
+# We can see easing functions in action in easing_main.tscn, or on the website https://easings.net
+# Note that most of these can be achieved using the tween functions within godot
 
 
 # For the function which doe not have _lerp, the variables are expected

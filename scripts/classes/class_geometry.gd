@@ -1,64 +1,31 @@
 # res://scripts/Utilities/class_geometry.gd
 class_name geometry extends Object
 
-"""
-Utility class for geometry, mathematical intersection, and spatial overlap checks
 
-# Circles
-minimal_bounding_circle(points: PackedVector2Array) -> Dictionary : Returns the minimal bounding circle {"center": Vector2, "radius": float} for an array of points
-create_circle_from_2_boundary_points(a: Vector2, b: Vector2) -> Dictionary : Returns a circle dictionary bounded by 2 points
-create_circle_from_3_boundary_points(a: Vector2, b: Vector2, c: Vector2) -> Dictionary : Returns a circle dictionary defined by 3 boundary points
+## Utility class for geometry, mathematical intersection, and spatial overlap checks
 
-# Lines & Segments
-closest_point_on_line(p: Vector2, a: Vector2, b: Vector2) -> Vector2 : Returns the closest point on an infinite line (passing through a and b) to point p
-closest_point_on_segment(p: Vector2, a: Vector2, b: Vector2) -> Vector2 : Returns the closest point on a finite line segment [a, b] to point p
-ray_rect_intersection(x1: float, y1: float, x2: float, y2: float, xc: float, yc: float, theta: float) -> Vector2 : Returns the intersection point of a ray with a rectangle's border
-
-# Polygons
-point_in_polygon(p: Vector2, poly: PackedVector2Array, include_boundary: bool = true) -> bool : Returns true if point p is inside the given polygon
-closest_point_to_polygon(p: Vector2, poly: PackedVector2Array, include_boundary: bool = true) -> Vector2 : Returns the closest point on or inside a polygon to point p
-polygon_area(points: PackedVector2Array) -> float : Returns the total area of a polygon using the shoelace theorem
-
-# Intersections
-line_intersects_line(x1: float, y1: float, x2: float, y2: float, x3: float, y3: float, x4: float, y4: float) -> bool : Returns true if two bounded line segments intersect
-line_intersects_rect(x1: float, y1: float, x2: float, y2: float, rect: Rect2, added_border: float = 0.0) -> bool : Returns true if a bounded line intersects a rectangle
-segment_rect_nearest_distance(from: Vector2, to: Vector2, rect: Rect2, added_border: float = 0.0) -> float : Returns the distance from segment start to a rect outline, 0 if inside, or -1 if missed
-line_intersects_circle(x1: float, y1: float, x2: float, y2: float, circle_center: Vector2, radius: float) -> bool : Returns true if a bounded line segment intersects a circle
-line_polygon_intersections(from: Vector2, to: Vector2, poly: PackedVector2Array) -> Array[Vector2] : Returns an array of intersection points between a line segment and a polygon's edges
-
-# Overlaps & Containment
-polygons_overlap(a: PackedVector2Array, b: PackedVector2Array) -> bool : Returns true if two polygons intersect or fully contain one another
-circles_overlap(c0: Vector2, r0: float, c1: Vector2, r1: float) -> bool : Returns true if two circles overlap
-rects_overlap(r0: Rect2, r1: Rect2) -> bool : Returns true if two axis-aligned rectangles overlap
-circle_overlaps_rect(center: Vector2, radius: float, rect: Rect2) -> bool : Returns true if a circle overlaps with an axis-aligned rectangle
-point_on_segment(p: Vector2, a: Vector2, b: Vector2, eps: float = 0.00001) -> bool : Returns true if point p lies on the segment between a and b
-point_in_circle(point: Vector2, circle_center: Vector2, circle_radius: float) -> bool : Returns true if a point is inside or on the boundary of a circle
-point_in_rectangle(point: Vector2, point_top_left: Vector2, point_bottom_right: Vector2) -> bool : Returns true if a point is inside or on the boundary of a rectangle
-iou_vect(point_top_left_1: Vector2, point_bottom_right_1: Vector2, point_top_left_2: Vector2, point_bottom_right_2: Vector2) -> float : Returns the Intersection over Union (IoU) ratio [0.0, 1.0] for two rectangles defined by coordinate vectors
-iou_rect(box1: Rect2, box2: Rect2) -> float : Returns the Intersection over Union (IoU) ratio [0.0, 1.0] for two Rect2 objects
-rect_overlap_fraction(rect1: Rect2, rect2: Rect2) -> float : Returns the asymmetric fractional area [0.0, 1.0] of rect1 that is overlapped by rect2
-"""
 
 
 
 #region Minimum bounding circle using recursive Welzl
 
-"""
-	Recursive Welzl can be used to find the minimum bounding circle around a series of points (so 
-	just points or a polygon and pass its corner points)
-	
-	Use minimal_bounding_circle, which will return a dictionary with {center, radius}, center is
-	a Vector2 and radius is a float, representing the circle that fits around all points
-	
-	This algorithm is O(n) time, be carefull with truly large datasets, so maybe prune close to
-	center
-	
-	Can be used to calculate where and how big an Areo of Effect has to be to hit all points
-"""
+# Recursive Welzl can be used to find the minimum bounding circle around a series of points (so 
+# just points or a polygon and pass its corner points)
+#
+# Use minimal_bounding_circle, which will return a dictionary with {center, radius}, center is
+# a Vector2 and radius is a float, representing the circle that fits around all points
+#
+# This algorithm is O(n) time, be carefull with truly large datasets, so maybe prune close to
+# center
+#
+# Can be used to calculate where and how big an Areo of Effect has to be to hit all points
 
 const EPSILON := 0.000001
 
-## Entry Point : Returns the minimal bounding circle, {"center" :vector2, "radius" : float}
+## Use recusive welz to find the minimum circle around a list of 2D poitns, that encapsulates all those points
+##[br][br]
+## [param points] : ([code]PackedVector2Array[/code]) List of points[br][br]
+## [i]Returns[/i] : ([code]Dictionary[/code] Dictionary defining the circle {"center" :vector2, "radius" : float}
 static func minimal_bounding_circle(points: PackedVector2Array) -> Dictionary:
 	return _recursive_welzl(points, [], points.size())
 
@@ -107,14 +74,14 @@ static func _find_circle_with_bounding_points(bounding_points: PackedVector2Arra
 	for i in range(3):
 		for j in range(i + 1, 3):
 			var circle := create_circle_from_2_boundary_points(bounding_points[i], bounding_points[j])
-			if _contains_all(bounding_points, circle):
+			if _circle_contains_all_points(bounding_points, circle):
 				return circle
 				
 	# Otherwise, the circle is defined by all 3 points on its boundary
 	return create_circle_from_3_boundary_points(bounding_points[0], bounding_points[1], bounding_points[2])
 
 ## Check if all points in a list are all inside of a dictionary version of the circle
-static func _contains_all(points: PackedVector2Array, circle: Dictionary) -> bool:
+static func _circle_contains_all_points(points: PackedVector2Array, circle: Dictionary) -> bool:
 	for p in points:
 		if not p.distance_to(circle["center"]) <= circle["radius"] + EPSILON:
 			return false
@@ -149,7 +116,7 @@ static func create_circle_from_3_boundary_points(a: Vector2, b: Vector2, c: Vect
 		]
 		var best_circle = all_2_point_circles[0]
 		for circle in all_2_point_circles:
-			if _contains_all(PackedVector2Array([a, b, c]), circle):
+			if _circle_contains_all_points(PackedVector2Array([a, b, c]), circle):
 				if circle["radius"] < best_circle["radius"]: # prefer smallest circles
 					best_circle = circle
 		return best_circle

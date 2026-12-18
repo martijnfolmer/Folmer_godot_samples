@@ -1,24 +1,21 @@
 class_name robot_kinematics
 
-"""
-	This class is about finding out where the ends of a robot arm is or should be. Currently only
-	the 2D type is here, and we do not take rotation of the end effector into consideration.
-	
-	Two flavors of calculating with robot arms. 
-	
-	- Forward kinematics: Given the link-lengths and rotations of the joints, where is the position
-	of the end effector?
-	- Backward kinematics ; Given a desired position of the end-effector, what are the optimal
-	rotations of the joints to achieve that?
-	
-	
-	Some terminology:
-	link : the individual pieces which make up a robot arm, normally an unmovable stiff length
-	joint : the rotational pieces that make the links attached to eachother. Think shoulder joint, elbow and wrist.
-	base : the place where the robot arm is attached, for your human arm, it would be your shoulder
-	end-effector : the end part of the robot, for your human arm, it would be your hand
 
-"""
+# This class is about finding out where the ends of a robot arm is or should be. Currently only
+# the 2D type is here, and we do not take rotation of the end effector into consideration.
+#
+# Two flavors of calculating with robot arms. 
+#	- Forward kinematics: Given the link-lengths and rotations of the joints, where is the position
+# of the end effector?
+#	- Backward kinematics : Given a desired position of the end-effector, what are the optimal
+# rotations of the joints to achieve that?
+#
+# Some terminology:
+#	link : the individual pieces which make up a robot arm, normally an unmovable stiff length
+#	joint : the rotational pieces that make the links attached to eachother. Think shoulder joint, elbow and wrist.
+#	base : the place where the robot arm is attached, for your human arm, it would be your shoulder
+#	end-effector : the end part of the robot, for your human arm, it would be your hand
+
 
 
 ## Calculates the 2D global position of a robot leg's end effector[br][br]

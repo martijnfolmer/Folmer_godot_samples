@@ -6,16 +6,6 @@
 ## Supports bidirectional conversion between grid cell coordinates ([code]Vector2i[/code]) and world pixel space ([code]Vector2[/code]),
 ## and caches shared neighbor lookup tables across grid instances of identical dimensions.
 ## [br][br]
-## [b]Method Index:[/b][br]
-## • [b]Initialization & Resizing:[/b] [code]_init[/code] (creates grid), [code]resize_grid[/code] (resizes and populates grid), [code]_build_lookup_tables[/code] (builds/caches neighbor lookup tables)[br]
-## • [b]Grid Duplication:[/b] [code]copy_to[/code] (copies dimensions, pixel mapping, and values to another grid)[br]
-## • [b]Coordinate Conversion:[/b] [code]set_pixel_coordinates[/code] (sets world bounds and cell size), [code]get_rect_pix[/code] (cell pixel [code]Rect2[/code]), [code]get_center_pix[/code] (cell center pixel [code]Vector2[/code]), [code]pix_world_to_grid[/code] (pixel to cell coordinate), [code]is_world_pos_in_bounds[/code] (checks if pixel is inside valid cell)[br]
-## • [b]Writing Cells:[/b] [code]reset_grid[/code] (fills entire grid), [code]set_cell[/code] (sets single cell value), [code]set_region[/code] (fills rectangular cell region)[br]
-## • [b]Reading Cells, Rows & Columns:[/b] [code]get_cell[/code] (reads single cell), [code]get_row_values[/code] (all values in row), [code]get_column_values[/code] (all values in column), [code]get_row_coor[/code] (all coordinates in row), [code]get_column_coor[/code] (all coordinates in column)[br]
-## • [b]Line Queries:[/b] [code]get_line_cells_locs[/code] (Bresenham coordinates without bounds check), [code]get_line_cells_vals[/code] (values along line), [code]get_line_coordinates[/code] (in-bounds Bresenham coordinates), [code]get_line_values_grid_coor[/code] (in-bounds values from grid coords), [code]get_line_values_pix_coor[/code] (in-bounds values from world pixels)[br]
-## • [b]Neighbor Queries:[/b] [code]get_border_values[/code] (neighbor cell values), [code]get_border_coordinates[/code] (valid neighbors from custom offsets), [code]get_border_coordinates_cell_coor[/code] (valid neighbors from raw x/y and custom offsets), [code]get_border_coordinates_fast[/code] (cached neighbor coordinates), [code]get_border_coordinates_cell_coor_fast[/code] (cached neighbor coordinates from raw x/y)[br]
-## • [b]Range & Shape Queries:[/b] [code]get_cell_locs_in_square_range[/code] (Chebyshev ring coordinates), [code]get_cell_vals_in_square_range[/code] (Chebyshev ring values), [code]get_tiles_diamond_between_distances[/code] (Manhattan ring coordinates), [code]get_diamond_tiles[/code] (filled Manhattan diamond coordinates), [code]get_disk_border_coordinates[/code] (outer Manhattan perimeter), [code]is_within_range[/code] (checks Chebyshev or Manhattan distance between two cells)[br]
-## • [b]Helpers & Debugging:[/b] [code]is_in_bounds[/code] (bounds check), [code]get_index[/code] (2D [code]Vector2i[/code] to 1D index), [code]get_index_coor[/code] (raw x/y to 1D index), [code]print_grid[/code] (prints grid to console)
 class_name Grid
 
 

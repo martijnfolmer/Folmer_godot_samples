@@ -32,7 +32,11 @@ static func minimal_bounding_circle(points: PackedVector2Array) -> Dictionary:
 ## Recursive welzl, for finding the minimum bounding circle around a series of points
 ## Welzl states that a minimum bounding circle can be found with 3 or less points on the border
 ## of the circle, which is why we recursively try to find those 3 points (or 2 or 1 in special
-## cases)
+## cases)[br][br]
+## [param points] : ([code]PackedVector2Array[/code]) List of points[br][br]
+## [param boundary] : ([code]PackedVector2Array[/code]) List of points[br][br]
+## [param n] : ([code]int[/code]) how many points we have [br][br]
+## [i]Returns[/i] : ([code]Dictionary[/code] Dictionary defining the circle {"center" :vector2, "radius" : float}
 static func _recursive_welzl(points: PackedVector2Array, boundary: PackedVector2Array, n: int) -> Dictionary:
 	
 	# if we are in the last recursive loop or have boundary size of 3
@@ -52,6 +56,8 @@ static func _recursive_welzl(points: PackedVector2Array, boundary: PackedVector2
 	return _recursive_welzl(points, new_boundary, n - 1)
 
 ## checks if circle can be made with 1, 2 or 3 points on the border
+## [param bounding_points] : ([code]PackedVector2Array[/code]) List of points[br][br]
+## [i]Returns[/i] : ([code]Dictionary[/code] Dictionary defining the circle {"center" :vector2, "radius" : float}
 static func _find_circle_with_bounding_points(bounding_points: PackedVector2Array) -> Dictionary:
 	
 	# just in case we are passing an empy list, give back a dictionary with center (0,0) and radius 0
@@ -89,13 +95,20 @@ static func _circle_contains_all_points(points: PackedVector2Array, circle: Dict
 
 
 #region Create circles
-## A circle with 2 points on the boundary is just 2 points with a center in between them, sepperated by a diameter
+## A circle with 2 points on the boundary is just 2 points with a center in between them, sepperated by a diameter[br][br]
+## [param a] : ([code]Vector2[/code]) : one of the points[br]
+## [param b]  : ([code]Vector2[/code]) : the opposite point[br][br]
+## [i]returns[/i] : ([code]Dcitionary[/code]) : {center: Vector2, radius: float}
 static func create_circle_from_2_boundary_points(a: Vector2, b: Vector2) -> Dictionary:
 	var center := (a + b) * 0.5 # halfway point between both points
 	var radius := a.distance_to(b) * 0.5 # just distance between both points/2
 	return {"center": center, "radius": radius}
 
-## Given 3 points, find the circle around it
+## Given 3 points, find the circle around [br][br]
+## [param a] : ([code]Vector2[/code]) : one of the points[br]
+## [param b]  : ([code]Vector2[/code]) : second point[br]
+## [param c]  : ([code]Vector2[/code]) : third point[br][br]
+## [i]returns[/i] : ([code]Dcitionary[/code]) : {center: Vector2, radius: float}
 static func create_circle_from_3_boundary_points(a: Vector2, b: Vector2, c: Vector2) -> Dictionary:
 	
 	#twice the area of the triangle that is formed by all 3 points
@@ -151,7 +164,11 @@ static func create_circle_from_3_boundary_points(a: Vector2, b: Vector2, c: Vect
 
 #region Lines - segments
 
-## Closest point on an infinite line through a->b to point p
+## Closest point on an infinite line through a->b to point p [br][br]
+## [param p]  : ([code]Vector2[/code]) : The point we are looking from, towards the line[br]
+## [param a]  : ([code]Vector2[/code]) : one end of the line[br]
+## [param b]  : ([code]Vector2[/code]) : other end of the line[br][br]
+## [i]returns[/i] : ([code]Vector2[/code]) : the closest point that also lies on the line
 static func closest_point_on_line(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
 	var ab := b - a
 	var denom := ab.length_squared()
@@ -160,7 +177,11 @@ static func closest_point_on_line(p: Vector2, a: Vector2, b: Vector2) -> Vector2
 	var t := (p - a).dot(ab) / denom
 	return a + ab * t
 
-## Closest point on a segment [a,b] to point p
+## Closest point on a segment [a,b] to point p[br][br]
+## [param p]  : ([code]Vector2[/code]) : The point we are looking from, towards the line[br]
+## [param a]  : ([code]Vector2[/code]) : one end of the line segment[br]
+## [param b]  : ([code]Vector2[/code]) : other end of the line segment[br][br]
+## [i]returns[/i] : ([code]Vector2[/code]) : the closest point that also lies on the line
 static func closest_point_on_segment(p: Vector2, a: Vector2, b: Vector2) -> Vector2:
 	var ab := b - a
 	var denom := ab.length_squared()
@@ -172,7 +193,13 @@ static func closest_point_on_segment(p: Vector2, a: Vector2, b: Vector2) -> Vect
 
 ## Intersection line and rectangle border
 ## Returns the point where a ray from the rectangle center at angle theta intersects the rectangle border.
-## Rect is axis-aligned and given by corners (x1,y1) and (x2,y2).
+## Rect is axis-aligned and given by corners (x1,y1) and (x2,y2).[br][br]
+## [param x1] : ([code] float [/code]) top left x coordinate of the rectangle[br]
+## [param y1] : ([code] float [/code]) top left y coordinate of the rectangle[br]
+## [param x2] : ([code] float [/code]) bottom right x coordinate of the rectangle[br]
+## [param y2] : ([code] float [/code]) bottom right y coordinate of the rectangle[br]
+## [param theta] : ([code] float [/code]) angle from which the beam shoots out towards the border[br][br]
+## [i]returns[/i] : ([code] Vector2[/code] Coordinates lying on the border where the beam intersects
 static func ray_rect_intersection(
 		x1: float, y1: float,
 		x2: float, y2: float,
@@ -240,9 +267,11 @@ static func ray_rect_intersection(
 
 #region Points in polygon - closest to polygon
 
-## Ray-casting point-in-polygon
-## include_boundary=true treats points on edges as inside
-## can also use the Geometry2D.is_point_in_polygon(p, poly), which is faster
+## Ray-casting point-in-polygon, ## can also use the Geometry2D.is_point_in_polygon(p, poly), which is faster
+## [param p] :  ([code] bool [/code]) if true treats points on edges as inside
+## [param poly] : ([code] PackedVector2Array [/code]) The corner points of the polygon
+## [param include_boundary] ([code] bool [/code]) if true treats points on edges as inside
+## [i]returns[/i] : ([code] bool [/code]) if true, the point is inside of the polygon
 static func point_in_polygon(p: Vector2, poly: PackedVector2Array, include_boundary: bool = true) -> bool:
 	
 	var n := poly.size()
@@ -268,9 +297,13 @@ static func point_in_polygon(p: Vector2, poly: PackedVector2Array, include_bound
 	
 	return inside
 
-## Closest point on or in polygon to p:
-## - if p is inside (or on boundary), returns p
-## - otherwise returns closest point on polygon edges
+## Closest point on or in polygon to [param p]:
+## - if [param p] is inside (or on boundary), returns [param p]
+## - otherwise returns closest point on polygon edges[br][br]
+## [param p] : ([code] Vector2 [/code]) The query point[br]
+## [param poly] : ([code] PackedVector2Array [/code]) The corner points of the polygon[br]
+## [param include_boundary] : ([code] bool [/code]) If true, treats points on edges as inside[br][br]
+## [i]returns[/i] : ([code] Vector2 [/code]) The closest point inside or on the boundary of the polygon
 static func closest_point_to_polygon(p: Vector2, poly: PackedVector2Array, include_boundary: bool = true) -> Vector2:
 	if point_in_polygon(p, poly, include_boundary):
 		return p
@@ -299,8 +332,17 @@ static func closest_point_to_polygon(p: Vector2, poly: PackedVector2Array, inclu
 
 #region Intersection
 
-## Checks if two bounded lines intersect or not
-## can also use Geometry2D.segment_intersects_segment(from_a, to_a, from_b, to_b)
+## Checks if two bounded lines intersect or not.
+## Can also use method Geometry2D.segment_intersects_segment.[br][br]
+## [param x1] : ([code] float [/code]) Start X coordinate of the first line segment[br]
+## [param y1] : ([code] float [/code]) Start Y coordinate of the first line segment[br]
+## [param x2] : ([code] float [/code]) End X coordinate of the first line segment[br]
+## [param y2] : ([code] float [/code]) End Y coordinate of the first line segment[br]
+## [param x3] : ([code] float [/code]) Start X coordinate of the second line segment[br]
+## [param y3] : ([code] float [/code]) Start Y coordinate of the second line segment[br]
+## [param x4] : ([code] float [/code]) End X coordinate of the second line segment[br]
+## [param y4] : ([code] float [/code]) End Y coordinate of the second line segment[br][br]
+## [i]returns[/i] : ([code] bool [/code]) If true, the two line segments intersect
 static func line_intersects_line(x1: float, y1: float, x2: float, y2: float,
 								x3: float, y3: float, x4: float, y4: float) -> bool:
 	var p := Vector2(x1, y1)
@@ -338,7 +380,14 @@ static func line_intersects_line(x1: float, y1: float, x2: float, y2: float,
 	
 	return t >= 0.0 and t <= 1.0 and u >= 0.0 and u <= 1.0
 
-## Checks if a bounded line intersects with a rectangle
+## Checks if a bounded line intersects with a rectangle.[br][br]
+## [param x1] : ([code] float [/code]) Start X coordinate of the line segment[br]
+## [param y1] : ([code] float [/code]) Start Y coordinate of the line segment[br]
+## [param x2] : ([code] float [/code]) End X coordinate of the line segment[br]
+## [param y2] : ([code] float [/code]) End Y coordinate of the line segment[br]
+## [param rect] : ([code] Rect2 [/code]) The rectangle AABB to test against[br]
+## [param added_border] : ([code] float [/code]) Extra padding added around all sides of the rectangle[br][br]
+## [i]returns[/i] : ([code] bool [/code]) If true, the line segment intersects or lies inside the rectangle
 static func line_intersects_rect(x1: float, y1: float,x2: float, y2: float,rect: Rect2, added_border: float = 0.0) -> bool:
 	var p1 := Vector2(x1, y1)
 	var p2 := Vector2(x2, y2)
@@ -391,7 +440,14 @@ static func segment_rect_nearest_distance(
 		return -1.0
 	return from.distance_to(hits[0])
 
-## Check if a bounded line intersects with a circle 
+## Checks if a bounded line intersects with a circle.[br][br]
+## [param x1] : ([code] float [/code]) Start X coordinate of the line segment[br]
+## [param y1] : ([code] float [/code]) Start Y coordinate of the line segment[br]
+## [param x2] : ([code] float [/code]) End X coordinate of the line segment[br]
+## [param y2] : ([code] float [/code]) End Y coordinate of the line segment[br]
+## [param circle_center] : ([code] Vector2 [/code]) Center position of the circle[br]
+## [param radius] : ([code] float [/code]) Radius of the circle[br][br]
+## [i]returns[/i] : ([code] bool [/code]) If true, the line segment intersects or lies inside the circle
 static func line_intersects_circle(x1: float, y1: float,x2: float, y2: float,circle_center: Vector2,radius: float) -> bool:
 	var a := Vector2(x1, y1)
 	var b := Vector2(x2, y2)
@@ -488,8 +544,7 @@ static func line_polygon_intersections(
 
 #region overlap
 
-## Check if two polygons overlap
-## [br]
+## Check if two polygons overlap[br][br]
 ## [param a]:([code]PackedVector2Array[/code]) First polygon to check[br]
 ## [param b]:([code]PackedVector2Array[/code]) Second polygon to check[br][br]
 ## [u]return[/u] :([code]bool[/code]) True if the polygons overlap, False if they do not

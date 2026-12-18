@@ -98,7 +98,7 @@ static func get_max_index_arr(arr: Array, exclude_values : Array = []) -> int:
 ## [param point] : ([code]Vector2[/code]) The point to find the closest to [br]
 ## [param points] : ([code]Array[Vector2][/code]) The array of points to check trough[br][br]
 ## [u]returns [/u] ([code]int[/code]) : The index of the point which is closest, or 0 if points array is empty
-static func idx_of_closest_point(point : Vector2, points : Array[Vector2]) -> int:
+static func idx_of_closest_point(point : Vector2, points : Array) -> int:
 	
 	if len(points) == 0:
 		push_error("ERROR : the points array that was passed on is empty")

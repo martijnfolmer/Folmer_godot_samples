@@ -1,34 +1,27 @@
 class_name RTT
 
-
-#	This is the class that performs the Rapidly exploring random tree (RTT), a pathfinding algo that
-#	is particularly usefull if you have irregular shapes that cause collision and don't fit around
-#	an aligned grid. 
-#	
-#	The RTT algo can be altered to take kinodynamics into account (meaning restrictions on how fast
-#	a path can turn). In order to do that, you need to add further restrictions when closest point
-#	is found, so it also checks if turning circle is valid
-#	
-#	This works by checking collisions between randomly found points using collision shapes, 
-#	and not planning any paths that collide with them
-#	
-#	The resulting path will be a little uneven, I'll add RTT* later, which is a variant of 
-#	RTT that improves the path shape and finds (theoretically) the shortest path
-#	
-#	Point list that we pass on has the following shape
-#	point_list = [{
-#		point : Vector2,
-#		prev_point_idx : int
-#	}]
-#	
-#	# meaning the initial point list that we pass on must have the following values
-#	point_list = [{
-#		point : startLoc,
-#		prev_point_idx : -1
-#	}]
-#	
+## Performs Rapidly-exploring Random Tree (RRT) pathfinding for irregular collision shapes.
+## Useful when obstacles do not fit an aligned grid. Can be extended with kinodynamic constraints
+## (such as turning-circle checks) when selecting the closest tree node.
+## [br][br]
+## Each dictionary in [param point_list] must follow the structure:
+## [codeblock]
+## {
+##     "point": Vector2,
+##     "prev_point_idx": int
+## }
+## [/codeblock]
+## Initialize [param point_list] with the start node: [code][{ "point": startLoc, "prev_point_idx": -1 }][/code]
 
 
+## Expands an RRT tree by sampling random collision-free points and stepping toward [param endLoc][br][br]
+## [param source_node] : ([code] Node2D [/code]) Node providing the 2D physics world context for collision queries[br]
+## [param point_list] : ([code] Array[Dictionary] [/code]) Existing tree nodes containing [code]"point"[/code] ([code]Vector2[/code]) and [code]"prev_point_idx"[/code] ([code]int[/code])[br]
+## [param endLoc] : ([code] Vector2 [/code]) Target destination coordinates[br]
+## [param field] : ([code] Rect2 [/code]) Bounding rectangle within which random points are sampled[br]
+## [param step_distance] : ([code] int [/code]) Maximum distance extended per tree branch step[br]
+## [param numberOfPoints] : ([code] int [/code]) Number of random sample iterations to attempt[br][br]
+## [i]returns[/i] : ([code] Array[Dictionary] [/code]) The updated tree node list, or an empty array if [param point_list] was empty
 static func PF_RTT(source_node : Node2D, point_list : Array[Dictionary], endLoc : Vector2, field : Rect2, step_distance : int = 100, numberOfPoints = 10) -> Array[Dictionary]:
 	
 	# check if point_list is bigger than 0
@@ -48,18 +41,18 @@ static func PF_RTT(source_node : Node2D, point_list : Array[Dictionary], endLoc 
 		var p1 : Vector2 = _find_next_point(source_node, field)
 		
 		# find the closest point to this point in the existing point list
-		var idx : int = Arrays.idx_of_closest_point(p1, allGlobalPoints)
-		var closest_point : Vector2 = allGlobalPoints[idx]
+		var idxc : int = Arrays.idx_of_closest_point(p1, allGlobalPoints)
+		var closest_point : Vector2 = allGlobalPoints[idxc]
 		
 		# get the new point that is step_distance away from the closest point, in direction of p1
-		var p2 = _point_step(closest_point, p1, step_distance)
+		var point2 = _point_step(closest_point, p1, step_distance)
 		
-		var does_line_collide = collisions.does_line_collide(source_node, closest_point, p2)
+		var line_collides: bool = collisions.does_line_collide(source_node, closest_point, point2)
 		
-		if not does_line_collide:
+		if not line_collides:
 			point_list.append({
-				"point" : p2,
-				"prev_point_idx" : idx,
+				"point" : point2,
+				"prev_point_idx" : idxc,
 			})
 	
 	# Try to find the last point
@@ -78,13 +71,20 @@ static func PF_RTT(source_node : Node2D, point_list : Array[Dictionary], endLoc 
 	return point_list
 	
 	
-## return a point that is dist away from p1, with direction from p1 to p2
+## Returns a point at distance [param Dist] from [param p1] in the direction toward [param p2].[br][br]
+## [param p1] : ([code] Vector2 [/code]) Starting origin point[br]
+## [param p2] : ([code] Vector2 [/code]) Target point defining the step direction[br]
+## [param Dist] : ([code] float [/code]) Step distance to advance along the direction vector[br][br]
+## [i]returns[/i] : ([code] Vector2 [/code]) The stepped point coordinates
 static func _point_step(p1 : Vector2, p2: Vector2, Dist : float) -> Vector2:
 	var ang = p1.direction_to(p2)
 	return p1 + ang * Dist
 	
 
-## Get a random point within the field
+## Samples a random collision-free point inside [param field_coordinates] (up to 1000 attempts)[br][br]
+## [param source_node] : ([code] Node2D [/code]) Node providing the 2D physics world context for point collision checks[br]
+## [param field_coordinates] : ([code] Rect2 [/code]) Bounding rectangle defining the valid sampling area[br][br]
+## [i]returns[/i] : ([code] Vector2 [/code]) A collision-free point inside the field, or [code]Vector2.ZERO[/code] if none was found
 static func _find_next_point(source_node : Node2D, field_coordinates : Rect2) -> Vector2:
 	
 	var kn : int = 0

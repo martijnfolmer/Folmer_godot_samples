@@ -1,31 +1,30 @@
 class_name verlet_line
 
 
-'''
-	This is the line/rope verlet intergration class:
-		Initialization example:
-			line = verlet_line.new(30, Vector2(100, 100), Vector2(1000, 100), [0, 10])
-		Running example:
-			line._update(delta)
-			
-			# move one end of the line with a velocity
-			var p_end = line.all_points.get(len(line.all_points)-1)
-			p_end["cur_pos"] += velocity
-	
-	all_points consists of (number_of_line_segments + 1) points, first point is _start_loc, last point is _end_loc, equidistant
-	
-	point : dictionary = {
-		"cur_pos" : Vector2, # current position of the point
-		"prev_pos" : Vector2, # previous position of the point
-		"fixed" : bool
-	}
-	
 
-	Things to add:
-- Collisions for each point with the environment and eachother optionally
-- Connect objects to the end of the rope
-		
-'''
+#	This is the line/rope verlet intergration class:
+#		Initialization example:
+#			line = verlet_line.new(30, Vector2(100, 100), Vector2(1000, 100), [0, 10])
+#		Running example:
+#			line._update(delta)
+#			
+#			# move one end of the line with a velocity
+#			var p_end = line.all_points.get(len(line.all_points)-1)
+#			p_end["cur_pos"] += velocity
+#	
+#	all_points consists of (number_of_line_segments + 1) points, first point is _start_loc, last point is _end_loc, equidistant
+#	
+#	point : dictionary = {
+#		"cur_pos" : Vector2, # current position of the point
+#		"prev_pos" : Vector2, # previous position of the point
+#		"fixed" : bool
+#	}
+#	
+#
+#	Things to add:
+#- Collisions for each point with the environment and eachother optionally
+#- Connect objects to the end of the rope
+
 
 ## gravity constant, pulls in the positive y direction
 @export var gravity: float = 98 

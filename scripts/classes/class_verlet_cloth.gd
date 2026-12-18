@@ -1,46 +1,45 @@
 class_name verlet_cloth
 
-'''
-This is the code to simulate a cloth using verlet integration
+# This is the code to simulate a cloth using verlet integration
+#
+#		Example of initialization of the cloth
+#			var cloth_width: int = 15                 # number of segments in width
+#			var cloth_height: int = 15				  # number of segments in height
+#			var cloth_spacing: float = 20.0			  # size of the segments
+#			var cloth_start_pos := Vector2(100, 200)  # top left position
+#			
+#			# Add fixed points (which don't move)
+#			var fixed_cloth_points: Array[Vector2i] = []
+#			for x in range(cloth_width):
+#				fixed_cloth_points.append(Vector2i(x, 0)) # Y = 0 represents the top row
+#				
+#			# Instantiate the cloth
+#			cloth = verlet_cloth.new(cloth_width, cloth_height, cloth_start_pos, cloth_spacing, fixed_cloth_points)
+#		
+#		Example of running the cloth
+#			cloth._update(delta) # run each frame that you want to update the cloth
+#			
+#			# move one corner of the cloth with a velocity
+#			var p_end = cloth.all_points.get(len(cloth.all_points)-1)
+#			p_end["cur_pos"] += velocity
+#
+#	all_points consists of (grid_width * grid_height) points, which are connected by their North,
+#	East, South and West neighbours.
+#	
+#	Each point is defined by a dictionary
+#	point : dictionary = {
+#		"cur_pos" : Vector2, # current position of the point
+#		"prev_pos" : Vector2, # previous position of the point
+#		"fixed" : bool        # if it is influenced by constraints or gravity
+#	}
+#	
+#	Things to add:
+#- Collisions for each point with the environment and eachother optionally
+#- Connect objects to the end of the rope
+#	
+#	Player-only collision (e.g. cape):
+#		cloth.resolve_collision_rect_local(player_node, local_rect, point_radius)
 
-		Example of initialization of the cloth
-			var cloth_width: int = 15                 # number of segments in width
-			var cloth_height: int = 15				  # number of segments in height
-			var cloth_spacing: float = 20.0			  # size of the segments
-			var cloth_start_pos := Vector2(100, 200)  # top left position
-			
-			# Add fixed points (which don't move)
-			var fixed_cloth_points: Array[Vector2i] = []
-			for x in range(cloth_width):
-				fixed_cloth_points.append(Vector2i(x, 0)) # Y = 0 represents the top row
-				
-			# Instantiate the cloth
-			cloth = verlet_cloth.new(cloth_width, cloth_height, cloth_start_pos, cloth_spacing, fixed_cloth_points)
-		
-		Example of running the cloth
-			cloth._update(delta) # run each frame that you want to update the cloth
-			
-			# move one corner of the cloth with a velocity
-			var p_end = cloth.all_points.get(len(cloth.all_points)-1)
-			p_end["cur_pos"] += velocity
-
-	all_points consists of (grid_width * grid_height) points, which are connected by their North,
-	East, South and West neighbours.
-	
-	Each point is defined by a dictionary
-	point : dictionary = {
-		"cur_pos" : Vector2, # current position of the point
-		"prev_pos" : Vector2, # previous position of the point
-		"fixed" : bool        # if it is influenced by constraints or gravity
-	}
-	
-	Things to add:
-- Collisions for each point with the environment and eachother optionally
-- Connect objects to the end of the rope
-	
-	Player-only collision (e.g. cape):
-		cloth.resolve_collision_rect_local(player_node, local_rect, point_radius)
-'''
 
 
 ## gravity constant, pulls in the positive y direction
